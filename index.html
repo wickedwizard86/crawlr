@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRAWLR</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Start / victory overlay (full screen) -->
+  <div id="overlay" class="overlay active">
+    <div id="overlay-content" class="overlay-box">
+      <h1 id="overlay-title">CRAWLR</h1>
+      <p id="overlay-body">Descend into the depths.<br>Retrieve the Amulet of Yendor.<br>Survive.</p>
+      <p id="overlay-stats"></p>
+      <button id="overlay-btn">BEGIN</button>
+    </div>
+  </div>
+
+  <!-- Title bar -->
+  <header id="title-bar">
+    <span id="title-text">CRAWLR</span>
+  </header>
+
+  <div id="game">
+
+    <!-- Left: dungeon viewport -->
+    <div id="viewport-wrap">
+
+      <!-- CRAWLR ASCII art — shows through unexplored (transparent) tiles -->
+      <div id="bg-title">
+        <pre class="bg-art">
+     *           *           *           *           *           *
+    /|\         /|\         /|\         /|\         /|\         /|\
+    |||         |||         |||         |||         |||         |||
+  ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~
+
+  .####..   #####..   ..###..   ##...##   ##.....   #####..
+  ##.....   ##..##.   .##.##.   ##...##   ##.....   ##..##.
+  ##.....   ##..##.   ##...##   ##...##   ##.....   ##..##.
+  ##.....   #####..   #######   ##.#.##   ##.....   #####..
+  ##.....   ##.##..   ##...##   #######   ##.....   ##.##..
+  .####..   ##..##.   ##...##   ##...##   #######   ##..##.
+
+  ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~
+   %%%  ,  .  %%%  ,  .  %%%  ,  .  %%%  ,  .  %%%  ,  .  %%%  ,  .
+    '           '           '           '           '           '
+</pre>
+        <pre class="bg-art">
+    '           '           '           '           '           '
+   %%%  ,  .  %%%  ,  .  %%%  ,  .  %%%  ,  .  %%%  ,  .  %%%  ,  .
+  ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~
+
+  .#####.   ##...##     ....###   #######   #######   #######
+  ##..##.   .##.##.     .....##   ##.....   ##.....   ##.....
+  ##..##.   ..###..     .....##   ##.....   ##.....   ##.....
+  .#####.   ...##..     .....##   ######.   ######.   ######.
+  ##..##.   ...##..     ##...##   ##.....   ##.....   ##.....
+  .#####.   ...##..     .#####.   #######   ##.....   ##.....
+
+  ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~       ~~+~~
+    |||         |||         |||         |||         |||         |||
+    \|/         \|/         \|/         \|/         \|/         \|/
+     *           *           *           *           *           *
+</pre>
+      </div>
+
+      <div id="grid-outer">
+        <div id="grid"></div>
+      </div>
+    </div>
+
+    <!-- Right: sidebar -->
+    <aside id="sidebar">
+      <div id="player-name">@ Adventurer</div>
+
+      <section class="stat-block">
+        <div class="stat-row">
+          <span class="stat-label">HP</span>
+          <div id="hp-bar-wrap"><div id="hp-bar"></div></div>
+          <span id="hp-text">30/30</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Atk</span><span id="stat-atk">3</span>
+          <span class="stat-label" style="margin-left:8px">Def</span><span id="stat-def">1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">XP</span>
+          <div id="xp-bar-wrap"><div id="xp-bar"></div></div>
+          <span id="xp-text">0/50</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Lv</span><span id="stat-lv">1</span>
+          <span class="stat-label" style="margin-left:8px">Floor</span><span id="stat-floor">1</span>
+        </div>
+      </section>
+
+      <div class="sidebar-header">EQUIPPED</div>
+      <div id="equipped-weapon" class="equipped-row">W: —</div>
+      <div id="equipped-armor"  class="equipped-row">A: —</div>
+
+      <div class="sidebar-header">INVENTORY</div>
+      <div id="inventory-list"></div>
+
+      <div class="sidebar-header" style="margin-top:auto">CONTROLS</div>
+      <div class="keys-help">
+        <div>arrows / hjkl &mdash; move</div>
+        <div>shift+arrow &mdash; diagonal</div>
+        <div>yubn &mdash; diagonal</div>
+        <div>g or , &mdash; pick up</div>
+        <div>a&ndash;z &mdash; use / equip</div>
+        <div>d &mdash; drop item</div>
+        <div>&gt; &mdash; descend stairs</div>
+        <div>. &mdash; wait a turn</div>
+      </div>
+    </aside>
+
+  </div><!-- #game -->
+
+  <!-- Message log -->
+  <div id="message-log"></div>
+
+  <!-- Credits -->
+  <footer id="credits">BY JEFF</footer>
+
+  <!-- Death bar — slim bottom strip, game still fully visible -->
+  <div id="death-bar" class="hidden">
+    <span id="death-bar-title">&#9760; YOU DIED</span>
+    <span id="death-bar-stats"></span>
+    <button id="death-btn">PLAY AGAIN</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="dungeon.js"></script>
+  <script src="entities.js"></script>
+  <script src="render.js"></script>
+  <script src="audio.js"></script>
+  <script src="engine.js"></script>
+
+</body>
+</html>

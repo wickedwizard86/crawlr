@@ -1,0 +1,433 @@
+/* ── Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #08100f;
+  --bg2:       #0c1714;
+  --border:    #1c3432;
+  --text:      #aec8c4;
+  --dim:       #4a7070;
+  --accent:    #3dd6c8;
+  --danger:    #e05555;
+  --good:      #2ec4b6;
+  --info:      #26a69a;
+  --sidebar-w: 260px;
+  --title-h:   52px;
+  --log-h:     130px;
+  --credits-h: 26px;
+  --font:      'Courier New', Courier, monospace;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── Title bar ────────────────────────────────────────────── */
+#title-bar {
+  height: var(--title-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+#title-text {
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 10px;
+  color: var(--accent);
+  text-shadow: 0 0 18px rgba(61, 214, 200, 0.45),
+               0 0 40px rgba(61, 214, 200, 0.2);
+  font-family: var(--font);
+}
+
+/* ── Layout ───────────────────────────────────────────────── */
+#game {
+  display: flex;
+  height: calc(100vh - var(--title-h) - var(--log-h) - var(--credits-h));
+}
+
+#viewport-wrap {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: #000;
+  border-right: 1px solid var(--border);
+  isolation: isolate; /* establishes stacking context for children */
+}
+
+/* ── CRAWLR ASCII art background ─────────────────────────── */
+/* Sits at z-index 1. Grid outer is z-index 2.                */
+/* Unexplored tile spans are transparent → bg art shows through */
+#bg-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0 10px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  user-select: none;
+}
+
+.bg-art {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 22px;
+  line-height: 1.35;
+  white-space: pre;
+  color: rgba(61, 214, 200, 0.22);
+  text-shadow: 0 0 6px rgba(61, 214, 200, 0.08);
+  letter-spacing: 0;
+  text-align: left;
+  /* subtle scanline texture on the art */
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 1px,
+    rgba(0, 0, 0, 0.06) 1px,
+    rgba(0, 0, 0, 0.06) 2px
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Outer grid container — above bg-art */
+#grid-outer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* The full 80×50 grid */
+#grid {
+  --tile: 22px;
+  position: absolute;
+  top: 0; left: 0;
+  display: grid;
+  grid-template-columns: repeat(80, var(--tile));
+  grid-auto-rows: var(--tile);
+  font-size: 17px;
+  font-family: 'Courier New', Courier, monospace;
+  line-height: var(--tile);
+  will-change: transform;
+  transition: transform 0.06s ease-out;
+}
+
+/* Each tile — perfectly square */
+#grid span {
+  display: inline-block;
+  width: var(--tile);
+  height: var(--tile);
+  line-height: var(--tile);
+  text-align: center;
+  font-size: inherit;
+  font-family: inherit;
+  white-space: pre;
+  overflow: hidden;
+}
+
+/* ── Wall brick border ────────────────────────────────────── */
+.tile-wall {
+  box-shadow: inset 0 0 0 1px rgba(90, 184, 176, 0.2);
+}
+
+/* ── Player glow + blink ──────────────────────────────────── */
+@keyframes player-glow {
+  0%, 100% {
+    text-shadow: 0 0 4px #7dd6ff, 0 0 14px rgba(125, 214, 255, 0.55);
+    opacity: 1;
+  }
+  50% {
+    text-shadow: 0 0 10px #aae8ff, 0 0 24px rgba(170, 232, 255, 0.85), 0 0 40px rgba(125, 214, 255, 0.35);
+    opacity: 0.5;
+  }
+}
+
+.player-tile {
+  animation: player-glow 1.4s ease-in-out infinite;
+}
+
+/* ── Sidebar ──────────────────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  gap: 4px;
+}
+
+#player-name {
+  color: var(--accent);
+  font-weight: bold;
+  font-size: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+
+.sidebar-header {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-top: 10px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 3px;
+  opacity: 0.7;
+}
+
+.stat-block { display: flex; flex-direction: column; gap: 6px; }
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+}
+
+.stat-label {
+  color: var(--accent);
+  font-size: 11px;
+  width: 26px;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+#hp-bar-wrap, #xp-bar-wrap {
+  flex: 1;
+  height: 7px;
+  background: #0e2220;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(61,214,200,0.12);
+}
+
+#hp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #c0392b, #e74c3c);
+  border-radius: 2px;
+  transition: width 0.2s ease;
+  width: 100%;
+}
+
+#xp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #1a8a80, #3dd6c8);
+  border-radius: 2px;
+  transition: width 0.2s ease;
+  width: 0%;
+}
+
+#hp-text, #xp-text { font-size: 12px; color: #6aa8a4; white-space: nowrap; }
+#stat-atk, #stat-def, #stat-lv, #stat-floor { font-size: 15px; color: #e0f0ee; }
+
+.equipped-row {
+  font-size: 14px;
+  color: var(--text);
+  padding: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.equipped-row.has-item { color: var(--accent); }
+
+#inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.inv-item {
+  font-size: 14px;
+  color: #c8e0de;
+  cursor: default;
+  padding: 2px 4px;
+  border-radius: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inv-item:hover { background: #142420; }
+.inv-item.equipped-weapon { color: #3dd6c8; }
+.inv-item.equipped-armor  { color: #80cbc4; }
+
+.keys-help {
+  font-size: 13px;
+  color: #8acac6;
+  line-height: 1.85;
+}
+
+/* ── Message log ──────────────────────────────────────────── */
+#message-log {
+  height: var(--log-h);
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 6px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scroll-behavior: smooth;
+}
+
+.msg { font-size: 14px; line-height: 1.55; color: #c8e0de; }
+.msg.dmg-player  { color: #e05555; }
+.msg.dmg-monster { color: #3dd6c8; }
+.msg.loot        { color: #80cbc4; }
+.msg.levelup     { color: #b39ddb; font-weight: bold; }
+.msg.info        { color: #7ab8b4; }
+.msg.danger      { color: #e05555; font-weight: bold; }
+.msg.good        { color: var(--good); }
+
+/* ── Credits bar ──────────────────────────────────────────── */
+#credits {
+  height: var(--credits-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 18px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+/* ── Death bar — slim bottom strip ───────────────────────── */
+#death-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: rgba(10, 2, 2, 0.97);
+  border-top: 2px solid #7a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  z-index: 90;
+  gap: 16px;
+}
+
+#death-bar.hidden { display: none; }
+
+#death-bar-title {
+  color: #e05555;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(224, 85, 85, 0.5);
+}
+
+#death-bar-stats {
+  color: #7ab8b4;
+  font-size: 13px;
+  text-align: center;
+  flex: 1;
+  letter-spacing: 0.5px;
+}
+
+#death-btn {
+  background: none;
+  border: 1px solid #e05555;
+  color: #e05555;
+  font-family: var(--font);
+  font-size: 13px;
+  padding: 7px 26px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+#death-btn:hover { background: #e05555; color: #fff; }
+
+/* ── Overlay (start / win) ────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.overlay.active { display: flex; }
+
+.overlay-box {
+  background: #0c1714;
+  border: 1px solid var(--border);
+  padding: 44px 56px;
+  text-align: center;
+  max-width: 440px;
+  width: 90%;
+}
+
+#overlay-title {
+  font-size: 36px;
+  color: var(--accent);
+  letter-spacing: 8px;
+  margin-bottom: 18px;
+  text-shadow: 0 0 20px rgba(61, 214, 200, 0.5);
+}
+
+#overlay-body {
+  color: var(--text);
+  line-height: 1.8;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+#overlay-stats {
+  color: var(--dim);
+  font-size: 13px;
+  margin-bottom: 22px;
+  line-height: 1.9;
+}
+
+#overlay-btn {
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 14px;
+  padding: 9px 34px;
+  cursor: pointer;
+  letter-spacing: 3px;
+  transition: background 0.15s, color 0.15s;
+}
+
+#overlay-btn:hover { background: var(--accent); color: #000; }
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
